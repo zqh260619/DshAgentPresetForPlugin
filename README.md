@@ -98,13 +98,19 @@ plugin_manager  action: install_bundle  target: <克隆下来的绝对路径>
 
 ## 与 shipped `cordis`(创造模式)预设的关系
 
-- 本预设的 `plugins` 列表**逐行镜像** shipped `cordis` 预设(以 **0.2.2-rc.3** 的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 为基准),只改了 `id` / `name` / `description` / `order`,再叠加浏览器行与自带的技能目录。
+- 本预设的 `plugins` 列表**逐行镜像** shipped `cordis` 预设(以 **0.2.3-alpha.3** 的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 为基准),只改了 `id` / `name` / `description` / `order`,再叠加浏览器行与自带的技能目录。
 - 因此它等价于「一份你自己拥有、可自由改动的创造模式」:官方升级不会覆盖它,你可以在此基础上增删行(例如按注释块启用 `tool-ralph`、Codex / Claude Code 子代理行)。
 - **不再需要共存 shim**:0.1.6 时代 `tool-cordis` 会把 Inspect provider 注册进进程全局 registry,导致两个预设无法同进程共存;0.1.7-rc.1 已把这部分拆到宿主行 `@deepseek-ai/dsh-tool-cordis/host`(注释明确 "registers once per process"),根因由官方修复,本仓库随之删除了旧的 `plugins/cordis-inspect-shim.mjs`。
 
 ## 版本兼容性
 
-### DSH 0.2.2-rc.3(当前)
+### DSH 0.2.3-alpha.3(当前)
+
+- **`tool-fs.applyPatch` 改为从 `edit` 派生**:schema 里 `applyPatch` 不再有默认值,未设置时取 `edit`(默认 `true`)。shipped 因此**不再写 config**,`apply_patch` 工具**默认注册**;本预设同步去掉原来的 `applyPatch: false`,预设会话里现在也有 `apply_patch`(与 `edit` 并列)。
+- **`tool-skill` 新增 `excludedSkills`**:shipped 排除 `official-plugins` 与 `personalized-pages` 两个技能名,本预设同步声明,避免它们出现在会话技能目录与 `skill` 工具里。
+- 其余行、`dsh-mcp-client` 配置 schema(`transport`/`serverName`/`command`/`args`/`cwd`/`failOnStartupError`/`reconnect`)、`goals` 与 `commands` 服务接口、`schedule_*` 工具名、官方技能(`dsh-doc`)均未变化;浏览器行、`/publish`(创建目标)与 `tools/*.ps1` 不受影响。
+
+### DSH 0.2.2-rc.3
 
 - **`persona.prefix` 增加第二行**「You help the user customize DeepSeek Harness itself.」,本预设已同步。
 - **`tool-subagent-control` 新增 `config.interrupt`**(schema 默认 `true`,即注册 `interrupt_agent` 工具);shipped 显式设为 `false`,本预设同步关闭。
