@@ -13,7 +13,8 @@
 - 🖥️ **桌面截图(OS 层)**:随包附带 `tools/screen-capture.ps1`,用会话自带的 `pwsh` 就能截**原生 toast / 系统对话框 / 托盘 / 其它应用窗口**,并支持「先开监听再触发、只留状态变化帧」的 watch 模式。默认关闭,需用户创建一次标记文件才启用(见下文)。
 - ⌨️ **斜杠指令 `/publish`**:在输入框 `/` 菜单里与 `/goal`、`/compact` 并列,一键启动发版:只注入一条四行短消息,完整流程由按需加载的 `plugin-release` 技能执行(测试 → 版本号/lock/CHANGELOG → 提交推送 → tag → 发布校验 → 本地生效);支持 `patch|minor|major|<x.y.z>` 与发布说明(见下文)。
 - 🧠 **技能**:官方技能从**已安装的 `@deepseek-ai/dsh-agent-preset` 包**解析(随 DSH 升级自动更新,不在本仓库留副本),外加本仓库自带的三套:
-  - `dsh-doc`(官方,0.2.2-rc.3 起官方技能合并为这一套)— DSH 自身的事实:功能、设置、插件/预设/工具/技能、Cordis API,以及升级到新版本时的迁移;
+  - `dsh-doc`(官方)— DSH 自身的事实:功能、设置、插件/预设/工具/技能、Cordis API,以及升级到新版本时的迁移;
+  - `dsh-upgrade-plugin`(官方,0.3.0-alpha.1 起)— DSH 升级后插件加载失败时的排查与修复,以及 profile 插件与运行版本的兼容性检查;
   - `browser-verification`(**本仓库自带**)— 浏览器验证与截图流程(含本机 GUI 的认证方式与边界);
   - `desktop-verification`(**本仓库自带**)— OS 层验证:toast / 系统对话框 / 托盘 / 其它应用窗口,含 watch 抓帧与隐私纪律;
   - `plugin-release`(**本仓库自带**)— 发版流程:版本号 / lock / 构建标记 / CHANGELOG / tag / 发布校验 / 本地生效。
@@ -98,13 +99,20 @@ plugin_manager  action: install_bundle  target: <克隆下来的绝对路径>
 
 ## 与 shipped `cordis`(创造模式)预设的关系
 
-- 本预设的 `plugins` 列表**逐行镜像** shipped `cordis` 预设(以 **0.2.3-alpha.3** 的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 为基准),只改了 `id` / `name` / `description` / `order`,再叠加浏览器行与自带的技能目录。
+- 本预设的 `plugins` 列表**逐行镜像** shipped `cordis` 预设(以 **0.3.0-alpha.1** 的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 为基准),只改了 `id` / `name` / `description` / `order`,再叠加浏览器行与自带的技能目录。
 - 因此它等价于「一份你自己拥有、可自由改动的创造模式」:官方升级不会覆盖它,你可以在此基础上增删行(例如按注释块启用 `tool-ralph`、Codex / Claude Code 子代理行)。
 - **不再需要共存 shim**:0.1.6 时代 `tool-cordis` 会把 Inspect provider 注册进进程全局 registry,导致两个预设无法同进程共存;0.1.7-rc.1 已把这部分拆到宿主行 `@deepseek-ai/dsh-tool-cordis/host`(注释明确 "registers once per process"),根因由官方修复,本仓库随之删除了旧的 `plugins/cordis-inspect-shim.mjs`。
 
 ## 版本兼容性
 
-### DSH 0.2.3-alpha.3(当前)
+### DSH 0.3.0-alpha.1(当前)
+
+- **无需改动声明**:shipped `cordis` 的 23 行与本预设逐行一致(id、name、config 全同),只保留了本仓库的两处定制(`browser-playwright` 行与第二个 `skill-filesystem` 目录)。0.3.0 的升级指南涉及的破坏面(client 槽位、Session 数据、CUA、exec-host、模型目录等)都不在本预设的行上。
+- **官方技能新增第二套**:`dsh-doc` 之外多了 **`dsh-upgrade-plugin`**(升级后插件加载失败时的排查/修复与兼容性检查)。技能目录解析表达式不变,预设会话自动看到 `dsh-doc` + `dsh-upgrade-plugin` + 自带三套(共 5 个)。
+- **已核对未变**:`dsh-mcp-client` 配置 schema(`transport`/`serverName`/`command`/`args`/`cwd`/`failOnStartupError`/`reconnect`)、`goals.get/create` 与 `commands.register`(`/publish` 创建目标)、`skill-filesystem` 的 `customSkillDirs`、`tool-skill` 的 `excludedSkills`。
+- **版本声明**:本包没有 `engines.dsh`,也不声明 DSH peer 依赖,按规则在任何版本上都会被接受;升级后 `list_bundles` 显示 `enabled/installed`,两个行均为 `active`。
+
+### DSH 0.2.3-alpha.3
 
 - **`tool-fs.applyPatch` 改为从 `edit` 派生**:schema 里 `applyPatch` 不再有默认值,未设置时取 `edit`(默认 `true`)。shipped 因此**不再写 config**,`apply_patch` 工具**默认注册**;本预设同步去掉原来的 `applyPatch: false`,预设会话里现在也有 `apply_patch`(与 `edit` 并列)。
 - **`tool-skill` 新增 `excludedSkills`**:shipped 排除 `official-plugins` 与 `personalized-pages` 两个技能名,本预设同步声明,避免它们出现在会话技能目录与 `skill` 工具里。
@@ -156,7 +164,7 @@ plugin_manager  action: install_bundle  target: <克隆下来的绝对路径>
 DSH 每次升级后:
 
 1. 读新版 shipped 预设 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml`,把 `plugins` 列表同步到本仓库的 `cordis.patch.yml`(包改名 / 移除与配置 schema 变化都会导致预设无法组装会话);
-2. 技能无需手工同步:官方技能从已安装的 `@deepseek-ai/dsh-agent-preset` 包解析,随 DSH 升级自动更新(0.2.2-rc.3 起官方为单一 `dsh-doc`,更早版本是四套插件开发技能);只需确认自带的 `browser-verification` / `desktop-verification` / `plugin-release` 仍与新版本相符;
+2. 技能无需手工同步:官方技能从已安装的 `@deepseek-ai/dsh-agent-preset` 包解析,随 DSH 升级自动更新(0.3.0-alpha.1 起为 `dsh-doc` + `dsh-upgrade-plugin`,0.2.2-rc.3 起为单一 `dsh-doc`,更早版本是四套插件开发技能);只需确认自带的 `browser-verification` / `desktop-verification` / `plugin-release` 仍与新版本相符;
 3. 重新安装 bundle(`install_bundle`)使改动生效——已运行会话与其子会话保持各自启动时的版本,改动在新会话中验证。
 
 ## 浏览器与截图

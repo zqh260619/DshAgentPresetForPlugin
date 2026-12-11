@@ -1,18 +1,18 @@
 # DshAgentPresetForPlugin: one `@deepseek-ai/dsh-agent-preset` declaration,
 # installed into the current profile as a bundle patch.
 #
-# Row-for-row mirror of the shipped `cordis` preset as of DSH **0.2.3-alpha.3**
-# (0.2.3 derives `tool-fs.applyPatch` from `edit` when unset — so the shipped row
+# Row-for-row mirror of the shipped `cordis` preset as of DSH **0.3.0-alpha.1**
+# (0.3.0 changed no `cordis` row or config: the row set is identical to
+# 0.2.3-alpha.3. It did add a second official skill, `dsh-upgrade-plugin`, beside
+# `dsh-doc`; this bundle picks both up through the resolved skills directory.
+# 0.2.3 derives `tool-fs.applyPatch` from `edit` when unset — so the shipped row
 # carries no config and `apply_patch` is registered by default — and gives
 # `tool-skill` an `excludedSkills` list; rc.3 added the second `persona.prefix`
 # line and `tool-subagent-control`'s `interrupt: false`, and consolidated the four
 # official plugin skills into the single `dsh-doc` skill; 0.2.2 renamed
 # `tool-subagent.modelSelectionSettings` to `modelSelection` and added
 # `modelDiscovery`, dropped the `tool-subagent-control/list-agents` row, and gave
-# `tool-fs` an `applyPatch` config; 0.2.1 had added `time-context`,
-# `tool-schedule` and `tool-plugin-market`, moved the working directory out of
-# `persona.suffix`, and dropped `backgroundMode` plus the Codex / Claude Code
-# subagent rows and `tool-ralph`). The plugin list is copied verbatim from
+# `tool-fs` an `applyPatch` config). The plugin list is copied verbatim from
 # `dsh-web-app/presets/cordis.patch.yml`; re-sync it when DSH upgrades.
 #
 # This bundle adds two things on top of the mirror:
