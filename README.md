@@ -99,13 +99,20 @@ plugin_manager  action: install_bundle  target: <克隆下来的绝对路径>
 
 ## 与 shipped `cordis`(创造模式)预设的关系
 
-- 本预设的 `plugins` 列表**逐行镜像** shipped `cordis` 预设(以 **0.3.0-alpha.1** 的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 为基准),只改了 `id` / `name` / `description` / `order`,再叠加浏览器行与自带的技能目录。
+- 本预设的 `plugins` 列表**逐行镜像** shipped `cordis` 预设(以 **0.3.0-rc.1** 的 `@deepseek-ai/dsh-web-app/presets/cordis.patch.yml` 为基准),只改了 `id` / `name` / `description` / `order`,再叠加浏览器行与自带的技能目录。
 - 因此它等价于「一份你自己拥有、可自由改动的创造模式」:官方升级不会覆盖它,你可以在此基础上增删行(例如按注释块启用 `tool-ralph`、Codex / Claude Code 子代理行)。
 - **不再需要共存 shim**:0.1.6 时代 `tool-cordis` 会把 Inspect provider 注册进进程全局 registry,导致两个预设无法同进程共存;0.1.7-rc.1 已把这部分拆到宿主行 `@deepseek-ai/dsh-tool-cordis/host`(注释明确 "registers once per process"),根因由官方修复,本仓库随之删除了旧的 `plugins/cordis-inspect-shim.mjs`。
 
 ## 版本兼容性
 
-### DSH 0.3.0-alpha.1(当前)
+### DSH 0.3.0-rc.1(当前)
+
+- **无需改动声明**:shipped `cordis` 仍为 23 行,与本预设逐行一致(仅保留本仓库的两处定制:`browser-playwright` 行与第二个 `skill-filesystem` 目录)。
+- 从 0.3.0-alpha.1 起的升级指南只新增一项:`@deepseek-ai/dsh-client-ui-rewind` 实验 bundle、`ctx.rewind` 服务、`rewind` Remote 与撤回控件被移除 —— 本预设从未挂载这些,不受影响。
+- **已核对未变**:`dsh-mcp-client` 配置 schema(`transport`/`serverName`/`command`/`args`/`cwd`/`failOnStartupError`/`reconnect`)、`goals.get/create/edit/clear` 与 `commands.register`(`/publish` 创建目标)、`skill-filesystem.customSkillDirs`、`tool-skill.excludedSkills`;官方技能仍为 `dsh-doc` + `dsh-upgrade-plugin`。
+- **加载状态**:升级后 `preset-dsh-agent-preset-for-plugin` 与 `command-publish` 两个行均 `enabled: true` / `fiberPhase: active`,无跳过或禁用记录。
+
+### DSH 0.3.0-alpha.1
 
 - **无需改动声明**:shipped `cordis` 的 23 行与本预设逐行一致(id、name、config 全同),只保留了本仓库的两处定制(`browser-playwright` 行与第二个 `skill-filesystem` 目录)。0.3.0 的升级指南涉及的破坏面(client 槽位、Session 数据、CUA、exec-host、模型目录等)都不在本预设的行上。
 - **官方技能新增第二套**:`dsh-doc` 之外多了 **`dsh-upgrade-plugin`**(升级后插件加载失败时的排查/修复与兼容性检查)。技能目录解析表达式不变,预设会话自动看到 `dsh-doc` + `dsh-upgrade-plugin` + 自带三套(共 5 个)。

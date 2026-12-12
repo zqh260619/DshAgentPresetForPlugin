@@ -1,15 +1,17 @@
 # DshAgentPresetForPlugin: one `@deepseek-ai/dsh-agent-preset` declaration,
 # installed into the current profile as a bundle patch.
 #
-# Row-for-row mirror of the shipped `cordis` preset as of DSH **0.3.0-alpha.1**
-# (0.3.0 changed no `cordis` row or config: the row set is identical to
-# 0.2.3-alpha.3. It did add a second official skill, `dsh-upgrade-plugin`, beside
-# `dsh-doc`; this bundle picks both up through the resolved skills directory.
-# 0.2.3 derives `tool-fs.applyPatch` from `edit` when unset — so the shipped row
-# carries no config and `apply_patch` is registered by default — and gives
-# `tool-skill` an `excludedSkills` list; rc.3 added the second `persona.prefix`
-# line and `tool-subagent-control`'s `interrupt: false`, and consolidated the four
-# official plugin skills into the single `dsh-doc` skill; 0.2.2 renamed
+# Row-for-row mirror of the shipped `cordis` preset as of DSH **0.3.0-rc.1**
+# (0.3.0-rc.1 changed no `cordis` row or config: the shrink from alpha.1 removed
+# the experimental `dsh-client-ui-rewind` surface, which this preset never
+# mounts; 0.3.0-alpha.1 likewise left the row set identical to 0.2.3-alpha.3 and
+# added the second official skill `dsh-upgrade-plugin` beside `dsh-doc`, which this
+# bundle picks up through the resolved skills directory. 0.2.3 derives
+# `tool-fs.applyPatch` from `edit` when unset — so the shipped row carries no
+# config and `apply_patch` is registered by default — and gives `tool-skill` an
+# `excludedSkills` list; rc.3 added the second `persona.prefix` line and
+# `tool-subagent-control`'s `interrupt: false`, and consolidated the four official
+# plugin skills into the single `dsh-doc` skill; 0.2.2 renamed
 # `tool-subagent.modelSelectionSettings` to `modelSelection` and added
 # `modelDiscovery`, dropped the `tool-subagent-control/list-agents` row, and gave
 # `tool-fs` an `applyPatch` config). The plugin list is copied verbatim from
